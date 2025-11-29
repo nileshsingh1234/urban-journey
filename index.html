@@ -2,172 +2,332 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mind Freak</title>
-    
-    <audio id="correct-sound" src="correct.mp3" preload="auto"></audio>
-    <audio id="wrong-sound" src="wrong.mp3" preload="auto"></audio>
-    <audio id="background-music" src="bg_music.mp3" loop preload="auto"></audio>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Mind Freak: Ultimate</title>
     
     <style>
+        :root {
+            --bg-color: #1a1a2e;
+            --container-color: #2e005e;
+            --accent-green: #00ffc4;
+            --accent-orange: #ff9900;
+            --accent-red: #f44336;
+            --text-color: #ffffff;
+        }
+
         body {
-            font-family: 'Arial', sans-serif;
-            background-color: #1a1a2e; /* Dark background */
-            color: #ffffff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
             display: flex;
             justify-content: center;
             align-items: center;
             min-height: 100vh;
             margin: 0;
             text-align: center;
+            overflow: hidden; /* Prevent scrolling in game */
+            touch-action: manipulation; /* Improves touch response */
         }
+
         #game-container {
-            background-color: #2e005e; /* Dark purple container */
-            padding: 30px;
+            background-color: var(--container-color);
+            padding: 20px;
             border-radius: 15px;
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-            width: 90%;
+            width: 95%;
             max-width: 450px;
+            height: 90vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow-y: auto;
         }
+
         h1 {
-            color: #00ffc4; /* Neon green accent */
-            margin-bottom: 5px;
-            text-shadow: 0 0 5px #00ffc4;
+            color: var(--accent-green);
+            margin: 10px 0 5px;
+            text-shadow: 0 0 10px rgba(0, 255, 196, 0.3);
+            font-size: 2em;
         }
+
         #author-credit {
-            font-size: 0.9em;
-            color: #ff9900;
-            margin-bottom: 20px;
+            font-size: 0.8em;
+            color: var(--accent-orange);
+            margin-bottom: 15px;
             font-style: italic;
         }
+
         /* Screen Management */
         .screen {
             display: none;
+            flex-grow: 1;
+            flex-direction: column;
+            justify-content: flex-start; /* Changed for scrolling content */
         }
+        
         .screen.active {
-            display: block;
+            display: flex;
         }
-        .selection-group {
-            margin-bottom: 20px;
-            padding: 15px;
-            background-color: #3e007e;
-            border-radius: 8px;
-        }
-        .selection-group h3 {
-            color: #ff9900;
-            margin-top: 0;
-        }
-        label {
-            display: block;
-            margin: 5px 0;
+
+        /* Home Button (Always on screen in game) */
+        #global-home-btn {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--accent-green);
+            color: var(--text-color);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            font-size: 20px;
             cursor: pointer;
+            z-index: 1000;
+            display: none; /* Hidden on start screen */
+            align-items: center;
+            justify-content: center;
+        }
+        #global-home-btn:hover {
+            background: var(--accent-green);
+            color: #000;
+        }
+
+        /* Menu Styles */
+        .selection-group {
+            margin-bottom: 15px;
+            padding: 10px;
+            background-color: rgba(62, 0, 126, 0.5);
+            border-radius: 8px;
+            border: 1px solid #4a008e;
+        }
+
+        .selection-group h3 {
+            color: var(--accent-orange);
+            margin: 0 0 10px 0;
+            font-size: 1em;
+            text-align: left;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding-bottom: 5px;
+        }
+
+        .radio-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 5px;
             text-align: left;
         }
-        #score-time {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 20px;
-            font-size: 1.2em;
-            font-weight: bold;
+
+        label {
+            display: block;
+            cursor: pointer;
+            font-size: 0.9em;
+            padding: 2px;
         }
-        #problem-area {
-            background-color: #4a008e;
-            padding: 30px;
-            border-radius: 10px;
-            margin-bottom: 30px;
+
+        input[type="number"] {
+            width: 60px;
+            padding: 5px;
+            border-radius: 5px;
+            border: none;
+            background: #fff;
+            color: #000;
         }
-        #problem-text {
-            font-size: 2.5em;
-            margin: 0 0 20px 0;
-            color: #ffffff;
-            min-height: 50px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-        #options {
-            display: flex;
-            justify-content: space-around;
-        }
+
+        /* Buttons */
         .btn {
-            background-color: #00cc99;
+            background-color: var(--accent-green);
             color: #1a1a2e;
             border: none;
-            padding: 10px 20px;
+            padding: 12px;
             font-size: 1.1em;
             font-weight: bold;
             border-radius: 8px;
             cursor: pointer;
-            transition: background-color 0.2s, transform 0.1s;
-            margin: 5px;
-            display: block;
-            width: 90%;
-            margin-left: auto;
-            margin-right: auto;
+            margin: 8px auto;
+            width: 100%;
+            transition: all 0.2s;
+            box-shadow: 0 4px 0 #009170;
         }
-        .btn:hover {
-            background-color: #00ffc4;
-            transform: translateY(-2px);
+
+        .btn:active {
+            transform: translateY(4px);
+            box-shadow: none;
         }
+
+        .btn-secondary {
+            background-color: #3e007e;
+            color: white;
+            box-shadow: 0 4px 0 #240049;
+        }
+        
+        .btn-multi {
+            background: linear-gradient(45deg, #ff00cc, #3333ff);
+            color: white;
+            box-shadow: 0 4px 0 #880088;
+        }
+
+        /* Gameplay Area */
+        #score-time {
+            display: flex;
+            justify-content: space-between;
+            margin: 40px 0 20px 0; /* Space for home button */
+            font-size: 1.1em;
+            font-weight: bold;
+            padding: 0 10px;
+        }
+
+        #problem-area {
+            background-color: #4a008e;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        #problem-text {
+            font-size: 3em;
+            margin: 0 0 30px 0;
+            color: #ffffff;
+            transition: transform 0.1s;
+        }
+
+        #options {
+            display: flex;
+            gap: 10px;
+        }
+
         .option-btn {
             flex: 1;
-            margin: 0 5px;
-            padding: 15px 10px;
-            font-size: 1.2em;
+            padding: 20px;
+            font-size: 1.5em;
             border: none;
-            border-radius: 8px;
+            border-radius: 10px;
             cursor: pointer;
             font-weight: bold;
+            box-shadow: 0 5px 0 rgba(0,0,0,0.3);
+            transition: transform 0.1s;
         }
-        .option-btn[data-value="true"] { background-color: #4CAF50; color: white; }
-        .option-btn[data-value="false"] { background-color: #f44336; color: white; }
-        .option-btn:active { transform: scale(0.95); }
+        
+        .option-btn:active { transform: translateY(5px); box-shadow: none; }
+        .true-btn { background-color: #4CAF50; color: white; }
+        .false-btn { background-color: #f44336; color: white; }
 
-        #best-streak-display {
-            margin-top: 15px;
-            font-size: 1em;
-            color: #ff9900;
+        /* Multiplayer Specifics */
+        #multiplayer-game-screen {
+            background: #111;
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            z-index: 2000;
+            display: none;
+            flex-direction: column;
         }
-        /* About Screen specific styles */
-        #about-screen h2 { color: #00ffc4; }
-        #about-screen p, #about-screen ul { text-align: left; }
-        #about-screen ul { list-style: square; margin-left: 20px; }
-        .creator-info { margin-bottom: 20px; }
+        
+        #multiplayer-game-screen.active { display: flex; }
+
+        .player-zone {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            padding: 20px;
+            border-bottom: 2px solid white;
+        }
+
+        .player-top {
+            transform: rotate(180deg); /* Face to face mode */
+            background-color: #2e005e;
+        }
+        
+        .player-bottom {
+            background-color: #1a1a2e;
+        }
+
+        .mp-score {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 1.5em;
+            font-weight: bold;
+            color: var(--accent-orange);
+        }
+
+        .mp-buttons {
+            display: flex;
+            gap: 15px;
+            width: 100%;
+        }
+        
+        .mp-problem {
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        #mp-center-message {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #000;
+            padding: 10px 20px;
+            border-radius: 20px;
+            border: 2px solid var(--accent-green);
+            z-index: 2001;
+        }
     </style>
 </head>
 <body>
+
+    <button id="global-home-btn" onclick="goToHomeScreen()">🏠</button>
 
     <div id="game-container">
         <h1>🧠 Mind Freak</h1>
         <p id="author-credit">by Nilesh Singh</p>
         
         <div id="start-screen" class="screen active">
-            <div id="best-streak-display">Best Streak: 0</div>
+            <div id="best-streak-display" style="margin-bottom:10px; color:#ff9900;">Best Streak: 0</div>
             
             <div class="selection-group">
                 <h3>1. Game Mode:</h3>
-                <label><input type="radio" name="mode" value="classic" checked> Classic (All Operators)</label>
-                <label><input type="radio" name="mode" value="addition"> Addition Only</label>
-                <label><input type="radio" name="mode" value="one-life"> One Life (1 Error Max)</label>
+                <div class="radio-grid">
+                    <label><input type="radio" name="mode" value="classic" checked> Classic (+ - ×)</label>
+                    <label><input type="radio" name="mode" value="addition"> Addition (+)</label>
+                    <label><input type="radio" name="mode" value="subtraction"> Subtraction (-)</label>
+                    <label><input type="radio" name="mode" value="multiplication"> Multiply (×)</label>
+                    <label><input type="radio" name="mode" value="one-life"> One Life</label>
+                </div>
             </div>
             
             <div class="selection-group">
-                <h3>2. Time Mode:</h3>
-                <label><input type="radio" name="time-mode" value="none" checked> No Timer</label>
-                <label><input type="radio" name="time-mode" value="time-10s"> 10 Second Interval</label>
-                <label><input type="radio" name="time-mode" value="time-5s"> 5 Second Interval</label>
-                <label><input type="radio" name="time-mode" value="time-2s"> 2 Second Interval</label>
+                <h3>2. Time Limit:</h3>
+                <div class="radio-grid">
+                    <label><input type="radio" name="time-mode" value="none" checked> No Timer</label>
+                    <label><input type="radio" name="time-mode" value="time-5s"> 5 Seconds</label>
+                    <label><input type="radio" name="time-mode" value="time-2s"> 2 Seconds</label>
+                    <label style="display:flex; align-items:center; gap:5px;">
+                        <input type="radio" name="time-mode" value="custom"> 
+                        Custom: <input type="number" id="custom-time-input" value="10" min="1" max="60">s
+                    </label>
+                </div>
             </div>
 
             <div class="selection-group">
                 <h3>3. Difficulty:</h3>
-                <label><input type="radio" name="difficulty" value="easy" checked> Easy (Single-digit)</label>
-                <label><input type="radio" name="difficulty" value="medium"> Medium (Up to 20)</label>
-                <label><input type="radio" name="difficulty" value="hard"> Hard (Up to 50)</label>
+                <div class="radio-grid">
+                    <label><input type="radio" name="difficulty" value="easy" checked> Easy (1-9)</label>
+                    <label><input type="radio" name="difficulty" value="medium"> Medium (1-20)</label>
+                    <label><input type="radio" name="difficulty" value="hard"> Hard (1-50)</label>
+                </div>
             </div>
             
-            <button id="start-button" class="btn">Start Game</button>
-            <button id="about-button" class="btn">About the Creator</button>
+            <button id="start-button" class="btn">▶ Start Solo Game</button>
+            <button id="multiplayer-button" class="btn btn-multi">👥 1 vs 1 (Same Device)</button>
+            <button id="about-button" class="btn btn-secondary">ℹ About</button>
         </div>
 
         <div id="game-screen" class="screen">
@@ -180,8 +340,30 @@
             <div id="problem-area">
                 <p id="problem-text">?</p>
                 <div id="options">
-                    <button class="option-btn" data-value="true">✔️ True</button>
-                    <button class="option-btn" data-value="false">❌ False</button>
+                    <button class="option-btn true-btn" onclick="checkAnswer(true)">✔️ True</button>
+                    <button class="option-btn false-btn" onclick="checkAnswer(false)">❌ False</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="multiplayer-game-screen">
+            <div class="player-zone player-top">
+                <div class="mp-score" id="p2-score">P2: 0</div>
+                <div class="mp-problem" id="p2-problem">Ready?</div>
+                <div class="mp-buttons">
+                    <button class="option-btn true-btn" onclick="handleMpAnswer(2, true)">True</button>
+                    <button class="option-btn false-btn" onclick="handleMpAnswer(2, false)">False</button>
+                </div>
+            </div>
+            
+            <div id="mp-center-message">Target: 10 Pts</div>
+
+            <div class="player-zone player-bottom">
+                <div class="mp-score" id="p1-score">P1: 0</div>
+                <div class="mp-problem" id="p1-problem">Ready?</div>
+                <div class="mp-buttons">
+                    <button class="option-btn true-btn" onclick="handleMpAnswer(1, true)">True</button>
+                    <button class="option-btn false-btn" onclick="handleMpAnswer(1, false)">False</button>
                 </div>
             </div>
         </div>
@@ -191,301 +373,318 @@
             <p>Final Score: <span id="final-score">0</span></p>
             <p>Longest Streak: <span id="final-streak">0</span></p>
             <button id="restart-button" class="btn">Play Again</button>
-            <button id="home-button-go" class="btn">Back to Home</button>
+            <button class="btn btn-secondary" onclick="goToHomeScreen()">Back to Menu</button>
         </div>
         
         <div id="about-screen" class="screen">
             <h2>About Mind Freak</h2>
-            
-            <div class="creator-info">
-                <h3>The Creator: Nilesh Singh</h3>
-                <p><strong>Age:</strong> 16</p>
-                <p><strong>Role:</strong> Software Engineer / Developer</p>
-            </div>
-
-            <h3>🧠 Usefulness & Advantages of this Game</h3>
-            <p>Mind Freak is designed not just for fun, but as a rapid mental training tool. By quickly assessing math statements, you can significantly enhance several cognitive skills:</p>
-            <ul>
-                <li>**Mental Agility:** Forces quick decision-making under time pressure (in timed modes).</li>
-                <li>**Focus & Concentration:** The rapid pace helps improve sustained attention.</li>
-                <li>**Basic Calculation Speed:** Consistent practice with addition, subtraction, and multiplication sharpens fundamental math skills.</li>
-                <li>**Cognitive Flexibility:** Constantly switching between different operators and checking validity boosts flexible thinking.</li>
+            <p><strong>Creator:</strong> Nilesh Singh (Age 16)</p>
+            <h3>🧠 Features:</h3>
+            <ul style="text-align:left; font-size:0.9em;">
+                <li><strong>Modes:</strong> Add, Subtract, Multiply, Classic.</li>
+                <li><strong>1v1 Mode:</strong> Challenge a friend on the same phone!</li>
+                <li><strong>Brain Training:</strong> Improves reaction time and math skills.</li>
             </ul>
-            <button id="about-home-button" class="btn">Back to Home</button>
+            <button class="btn btn-secondary" onclick="goToHomeScreen()">Back to Home</button>
         </div>
     </div>
 
     <script>
-        // --- Game State Variables ---
+        // --- Audio System (Synthesizer - No MP3s needed) ---
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playTone(type) {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            
+            if (type === 'correct') {
+                // High pitched "Ding"
+                oscillator.type = 'sine';
+                oscillator.frequency.setValueAtTime(600, audioCtx.currentTime);
+                oscillator.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + 0.1);
+                gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime); // Medium volume
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                oscillator.start();
+                oscillator.stop(audioCtx.currentTime + 0.3);
+            } else if (type === 'wrong') {
+                // Low pitched "Buzz"
+                oscillator.type = 'sawtooth';
+                oscillator.frequency.setValueAtTime(150, audioCtx.currentTime);
+                oscillator.frequency.linearRampToValueAtTime(100, audioCtx.currentTime + 0.2);
+                gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime); // Medium volume
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                oscillator.start();
+                oscillator.stop(audioCtx.currentTime + 0.3);
+            }
+        }
+
+        // --- Game Variables ---
         let score = 0;
         let streak = 0;
         let bestStreak = localStorage.getItem('mindFreakBestStreak') || 0; 
-        let correctAnswer;
-        let gameMode;
-        let timeMode;
-        let timer;
-        let gameTimeLimit = 0; // Time per question (0 for non-timed modes)
-        let lives = 0; // 0 for infinite, 1 for one-life mode
+        let correctAnswer; // Boolean
+        let gameMode, timeMode, timer;
+        let gameTimeLimit = 0;
+        let lives = 0;
+        let isMultiplayer = false;
+        let p1Score = 0, p2Score = 0;
 
         // --- DOM Elements ---
         const startScreen = document.getElementById('start-screen');
         const gameScreen = document.getElementById('game-screen');
+        const mpScreen = document.getElementById('multiplayer-game-screen');
         const gameOverScreen = document.getElementById('game-over-screen');
         const aboutScreen = document.getElementById('about-screen');
+        const globalHomeBtn = document.getElementById('global-home-btn');
 
-        const startButton = document.getElementById('start-button');
-        const restartButton = document.getElementById('restart-button');
-        const homeButtonGo = document.getElementById('home-button-go');
-        const aboutButton = document.getElementById('about-button');
-        const aboutHomeButton = document.getElementById('about-home-button');
-        const optionButtons = document.querySelectorAll('.option-btn');
+        // --- Logic ---
 
-        const scoreDisplay = document.getElementById('score-display');
-        const streakDisplay = document.getElementById('streak-display');
-        const lifeDisplay = document.getElementById('life-display');
-        const bestStreakDisplay = document.getElementById('best-streak-display');
-        const problemText = document.getElementById('problem-text');
-        const backgroundMusic = document.getElementById('background-music');
-
-        // --- Sound Functions ---
-        function playSound(id) {
-            const audio = document.getElementById(id);
-            if (audio) {
-                audio.currentTime = 0;
-                audio.play().catch(e => console.error("Sound playback failed:", e));
-            }
+        function getRange() {
+            const difficulty = document.querySelector('input[name="difficulty"]:checked').value;
+            if(difficulty === 'easy') return 9;
+            if(difficulty === 'medium') return 20;
+            return 50;
         }
-        function toggleMusic(play) {
-            if (play) {
-                backgroundMusic.play().catch(e => console.log("Music play failed:", e));
+
+        function generateProblem() {
+            // Stop old timer
+            cancelAnimationFrame(timer);
+            
+            const range = getRange();
+            let num1 = Math.floor(Math.random() * range) + 2; // Avoid 0/1 for better challenge
+            let num2 = Math.floor(Math.random() * range) + 2;
+            let operator, actualAnswer;
+
+            // Mode Selection logic
+            if (gameMode === 'addition') operator = '+';
+            else if (gameMode === 'subtraction') operator = '-';
+            else if (gameMode === 'multiplication') operator = '×';
+            else { // Classic
+                const ops = ['+', '-', '×'];
+                operator = ops[Math.floor(Math.random() * ops.length)];
+            }
+            
+            // Calculate Real Answer
+            if (operator === '+') actualAnswer = num1 + num2;
+            else if (operator === '-') {
+                if (num1 < num2) [num1, num2] = [num2, num1]; // No negatives
+                actualAnswer = num1 - num2;
+            } 
+            else if (operator === '×') {
+                // Lower range for multiply to make it playable
+                let mRange = range === 9 ? 9 : 12; 
+                num1 = Math.floor(Math.random() * mRange) + 2;
+                num2 = Math.floor(Math.random() * mRange) + 2;
+                actualAnswer = num1 * num2;
+            }
+
+            // Generate Displayed Answer (50/50 Chance)
+            correctAnswer = true;
+            let displayedAnswer = actualAnswer;
+            
+            if (Math.random() < 0.5) {
+                correctAnswer = false;
+                let deviation = Math.floor(Math.random() * 5) + 1;
+                displayedAnswer = actualAnswer + (Math.random() < 0.5 ? deviation : -deviation);
+                if (displayedAnswer === actualAnswer) displayedAnswer += 1; // Ensure diff
+                if (displayedAnswer < 0) displayedAnswer = 0;
+            }
+
+            const textString = `${num1} ${operator} ${num2} = ${displayedAnswer}`;
+
+            // Update UI based on mode
+            if (isMultiplayer) {
+                document.getElementById('p1-problem').innerText = textString;
+                document.getElementById('p2-problem').innerText = textString;
             } else {
-                backgroundMusic.pause();
+                document.getElementById('problem-text').innerText = textString;
+                // Start Timer if needed
+                if (gameTimeLimit > 0) startCountdown(gameTimeLimit);
             }
         }
 
-        // --- Core Game Logic Functions ---
-        
-        function updateBestStreak() {
+        function checkAnswer(userChoice) {
+            const problemArea = document.getElementById('problem-area');
+            
+            if (userChoice === correctAnswer) {
+                // Correct
+                playTone('correct');
+                score++;
+                streak++;
+                problemArea.style.backgroundColor = '#4CAF50';
+            } else {
+                // Wrong
+                playTone('wrong');
+                if (streak > bestStreak) {
+                    bestStreak = streak;
+                    localStorage.setItem('mindFreakBestStreak', bestStreak);
+                }
+                streak = 0;
+                problemArea.style.backgroundColor = '#f44336';
+                
+                if (lives === 1) { // One life mode
+                    setTimeout(endGame, 200);
+                    return;
+                }
+            }
+
+            setTimeout(() => {
+                problemArea.style.backgroundColor = '#4a008e';
+            }, 150);
+
+            // Update UI
+            document.getElementById('score-display').innerText = `Score: ${score}`;
+            document.getElementById('streak-display').innerText = `Streak: ${streak}`;
+            
+            generateProblem();
+        }
+
+        // --- Timer Logic ---
+        function startCountdown(duration) {
+            let start = performance.now();
+            
+            function update(currentTime) {
+                let elapsed = (currentTime - start) / 1000;
+                let remaining = duration - elapsed;
+                
+                if (remaining <= 0) {
+                    document.getElementById('life-display').innerText = "Time: 0.0s";
+                    playTone('wrong');
+                    endGame();
+                    return;
+                }
+                
+                document.getElementById('life-display').innerText = `Time: ${remaining.toFixed(1)}s`;
+                timer = requestAnimationFrame(update);
+            }
+            timer = requestAnimationFrame(update);
+        }
+
+        // --- Multiplayer Logic ---
+        function startMultiplayer() {
+            isMultiplayer = true;
+            gameMode = 'classic'; // Default mix
+            p1Score = 0;
+            p2Score = 0;
+            updateMpScore();
+            
+            startScreen.classList.remove('active');
+            mpScreen.classList.add('active');
+            globalHomeBtn.style.display = 'flex';
+            
+            generateProblem();
+        }
+
+        function handleMpAnswer(player, choice) {
+            // Player = 1 or 2
+            // Who answered?
+            let p1Won = false;
+            let p2Won = false;
+
+            if (choice === correctAnswer) {
+                playTone('correct');
+                if (player === 1) p1Score++;
+                else p2Score++;
+            } else {
+                playTone('wrong');
+                // Penalty for wrong answer? Or just opponent gets point?
+                // Let's deduct 1 to prevent spam clicking
+                if (player === 1) p1Score = Math.max(0, p1Score - 1);
+                else p2Score = Math.max(0, p2Score - 1);
+            }
+
+            updateMpScore();
+
+            // Win Condition
+            if (p1Score >= 10) { alert("Player 1 Wins!"); goToHomeScreen(); return; }
+            if (p2Score >= 10) { alert("Player 2 Wins!"); goToHomeScreen(); return; }
+
+            generateProblem();
+        }
+
+        function updateMpScore() {
+            document.getElementById('p1-score').innerText = `P1: ${p1Score}`;
+            document.getElementById('p2-score').innerText = `P2: ${p2Score}`;
+        }
+
+        // --- Navigation ---
+        function startGame() {
+            isMultiplayer = false;
+            
+            // Get Settings
+            gameMode = document.querySelector('input[name="mode"]:checked').value;
+            timeMode = document.querySelector('input[name="time-mode"]:checked').value;
+            
+            // Time Limit Logic
+            gameTimeLimit = 0;
+            if (timeMode === 'time-5s') gameTimeLimit = 5;
+            if (timeMode === 'time-2s') gameTimeLimit = 2;
+            if (timeMode === 'custom') {
+                gameTimeLimit = parseFloat(document.getElementById('custom-time-input').value) || 10;
+            }
+
+            // Life Logic
+            lives = (gameMode === 'one-life') ? 1 : 0;
+            
+            // UI Reset
+            score = 0;
+            streak = 0;
+            document.getElementById('score-display').innerText = 'Score: 0';
+            document.getElementById('streak-display').innerText = 'Streak: 0';
+            document.getElementById('life-display').innerText = lives ? 'Life: 1' : 'Life: ∞';
+
+            startScreen.classList.remove('active');
+            gameScreen.classList.add('active');
+            globalHomeBtn.style.display = 'flex'; // Show home button
+
+            generateProblem();
+        }
+
+        function endGame() {
+            cancelAnimationFrame(timer);
             if (streak > bestStreak) {
                 bestStreak = streak;
                 localStorage.setItem('mindFreakBestStreak', bestStreak);
             }
-        }
-        
-        function getRange() {
-            const difficulty = document.querySelector('input[name="difficulty"]:checked').value;
-            switch (difficulty) {
-                case 'easy': return 9;
-                case 'medium': return 20;
-                case 'hard': return 50;
-                default: return 9;
-            }
-        }
-
-        function generateProblem() {
-            clearInterval(timer); 
-            cancelAnimationFrame(timer);
             
-            const range = getRange();
-            let num1 = Math.floor(Math.random() * range) + 1;
-            let num2 = Math.floor(Math.random() * range) + 1;
-            let operator;
-            let actualAnswer;
-
-            // Determine operator based on Game Mode
-            if (gameMode === 'addition') {
-                operator = '+';
-            } else { // Classic/One Life modes
-                const operators = ['+', '-', '*'];
-                operator = operators[Math.floor(Math.random() * operators.length)];
-            }
-            
-            // Calculate actual answer
-            switch (operator) {
-                case '+': actualAnswer = num1 + num2; break;
-                case '-': 
-                    if (num1 < num2) { [num1, num2] = [num2, num1]; }
-                    actualAnswer = num1 - num2;
-                    break;
-                case '*': actualAnswer = num1 * num2; break;
-            }
-
-            // Determine the displayed answer (Correct or Incorrect)
-            let displayedAnswer = actualAnswer;
-            correctAnswer = true;
-
-            // 50% chance the displayed answer is INCORRECT
-            if (Math.random() < 0.5) {
-                correctAnswer = false;
-                const deviation = Math.floor(Math.random() * 3) + 1;
-                displayedAnswer = actualAnswer + (Math.random() < 0.5 ? deviation : -deviation);
-                // Ensure the wrong answer is not the same/negative
-                if (displayedAnswer === actualAnswer) {
-                     displayedAnswer = actualAnswer + (Math.random() < 0.5 ? 1 : -1);
-                }
-                displayedAnswer = Math.max(0, displayedAnswer);
-            }
-
-            problemText.textContent = `${num1} ${operator} ${num2} = ${displayedAnswer}`;
-            
-            // Start the time-limit countdown if applicable
-            if (gameTimeLimit > 0) {
-                startCountdown(gameTimeLimit);
-            }
-        }
-
-        function checkAnswer(isTrue) {
-            const isCorrect = (isTrue === correctAnswer);
-            
-            if (isCorrect) {
-                score++;
-                streak++;
-                playSound('correct-sound');
-                problemText.style.backgroundColor = '#4CAF50'; 
-            } else {
-                updateBestStreak(); 
-                streak = 0;
-                playSound('wrong-sound');
-                problemText.style.backgroundColor = '#f44336'; 
-                
-                // One Life mode penalty
-                if (lives === 1) {
-                    lives = 0;
-                    setTimeout(endGame, 150);
-                    return;
-                }
-            }
-            
-            // Reset background color after a short delay
-            setTimeout(() => {
-                problemText.style.backgroundColor = 'transparent';
-            }, 150);
-
-            // Update displays
-            scoreDisplay.textContent = `Score: ${score}`;
-            streakDisplay.textContent = `Streak: ${streak}`;
-            if (lives === 1) lifeDisplay.textContent = `Life: ${lives}`;
-
-            // Generate the next problem
-            generateProblem();
-        }
-
-        function startCountdown(time) {
-            let currentTime = time;
-            let lastTime = performance.now();
-            
-            function tick(timestamp) {
-                const elapsed = timestamp - lastTime;
-                lastTime = timestamp;
-                currentTime -= elapsed / 1000;
-                
-                if (currentTime <= 0) {
-                    cancelAnimationFrame(timer);
-                    lifeDisplay.textContent = `Time: 0.0s`;
-                    updateBestStreak(); 
-                    endGame(); 
-                    return;
-                }
-                
-                lifeDisplay.textContent = `Time: ${currentTime.toFixed(1)}s`;
-                timer = requestAnimationFrame(tick);
-            }
-            timer = requestAnimationFrame(tick);
-        }
-
-        function endGame() {
-            toggleMusic(false); // Pause music
-            cancelAnimationFrame(timer);
-            updateBestStreak();
             gameScreen.classList.remove('active');
             gameOverScreen.classList.add('active');
-            document.getElementById('final-score').textContent = score;
-            document.getElementById('final-streak').textContent = bestStreak;
+            globalHomeBtn.style.display = 'none';
+            
+            document.getElementById('final-score').innerText = score;
+            document.getElementById('final-streak').innerText = bestStreak;
         }
-        
+
         function goToHomeScreen() {
-             cancelAnimationFrame(timer);
-             toggleMusic(false); // Pause music
-             gameOverScreen.classList.remove('active');
-             gameScreen.classList.remove('active');
-             aboutScreen.classList.remove('active');
-             startScreen.classList.add('active');
-             bestStreakDisplay.textContent = `Best Streak: ${bestStreak}`;
-        }
-
-        // --- Screen & Initialization Functions ---
-
-        function startGame() {
-            // 1. Get Selections
-            gameMode = document.querySelector('input[name="mode"]:checked').value;
-            timeMode = document.querySelector('input[name="time-mode"]:checked').value;
-            
-            // 2. Set Mode Parameters
-            gameTimeLimit = 0;
-            lives = 0;
-            
-            switch(timeMode) {
-                case 'time-10s': gameTimeLimit = 10; break;
-                case 'time-5s': gameTimeLimit = 5; break;
-                case 'time-2s': gameTimeLimit = 2; break;
-            }
-
-            if (gameMode === 'one-life') {
-                lives = 1;
-                lifeDisplay.textContent = `Life: ${lives}`;
-            } else if (gameTimeLimit > 0) {
-                lifeDisplay.textContent = `Time: ${gameTimeLimit.toFixed(1)}s`;
-            } else {
-                lifeDisplay.textContent = 'Life: ∞';
-            }
-            
-            // 3. Reset Game State
-            score = 0;
-            streak = 0;
-            scoreDisplay.textContent = 'Score: 0';
-            streakDisplay.textContent = 'Streak: 0';
             cancelAnimationFrame(timer);
-
-            // 4. Switch Screens
-            startScreen.classList.remove('active');
-            gameScreen.classList.add('active');
-            toggleMusic(true); // Start music
-
-            // 5. Generate first problem
-            generateProblem();
+            gameScreen.classList.remove('active');
+            gameOverScreen.classList.remove('active');
+            aboutScreen.classList.remove('active');
+            mpScreen.classList.remove('active');
+            
+            startScreen.classList.add('active');
+            globalHomeBtn.style.display = 'none';
+            
+            document.getElementById('best-streak-display').innerText = `Best Streak: ${bestStreak}`;
         }
 
-        function showAboutScreen() {
+        // --- Init ---
+        document.getElementById('start-button').addEventListener('click', startGame);
+        document.getElementById('restart-button').addEventListener('click', startGame);
+        document.getElementById('multiplayer-button').addEventListener('click', startMultiplayer);
+        document.getElementById('about-button').addEventListener('click', () => {
             startScreen.classList.remove('active');
             aboutScreen.classList.add('active');
-        }
+        });
 
-        function initialize() {
-             bestStreakDisplay.textContent = `Best Streak: ${bestStreak}`;
-             
-             // Event Listeners Setup
-             startButton.addEventListener('click', startGame);
-             restartButton.addEventListener('click', goToHomeScreen);
-             homeButtonGo.addEventListener('click', goToHomeScreen);
-             aboutButton.addEventListener('click', showAboutScreen);
-             aboutHomeButton.addEventListener('click', goToHomeScreen);
+        // Initialize Best Streak
+        document.getElementById('best-streak-display').innerText = `Best Streak: ${bestStreak}`;
 
-             // Optional: User interaction to enable sounds/music
-             document.body.addEventListener('click', () => {
-                 document.querySelectorAll('audio').forEach(audio => {
-                    if (audio.preload === 'auto' && audio.load) { audio.load(); }
-                 });
-             }, { once: true });
-
-             optionButtons.forEach(button => {
-                 button.addEventListener('click', (e) => {
-                     const isTrue = e.target.getAttribute('data-value') === 'true';
-                     checkAnswer(isTrue);
-                 });
-             });
-        }
-        
-        document.addEventListener('DOMContentLoaded', initialize);
     </script>
 </body>
 </html>
